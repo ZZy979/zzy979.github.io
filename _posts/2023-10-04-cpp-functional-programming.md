@@ -2,7 +2,7 @@
 title: C++函数式编程
 date: 2023-10-04 00:55 +0800
 categories: [C/C++]
-tags: [cpp, functional programming, function object, pointer to function, lambda expression, ranges library]
+tags: [cpp, functional programming, function object, pointer to function, lambda expression, closure, ranges library]
 math: true
 ---
 ## 1.引言

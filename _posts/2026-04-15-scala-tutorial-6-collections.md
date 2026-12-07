@@ -29,6 +29,7 @@ tags: [scala, collection, sequence, array list, linked list, vector, map, set, a
 更详细的Scala集合文档：
 * [Scala Collections (2.13)](https://docs.scala-lang.org/overviews/collections-2.13/introduction.html)
 * [Scala Collections (2.8-2.12)](https://docs.scala-lang.org/overviews/collections/introduction.html)
+* [Migrating a Project to Scala 2.13's Collections](https://docs.scala-lang.org/overviews/core/collections-migration-213.html)
 * [The Architecture of Scala Collections](https://docs.scala-lang.org/overviews/core/architecture-of-scala-collections.html)
 
 ### 6.1.1 ArrayBuffer类

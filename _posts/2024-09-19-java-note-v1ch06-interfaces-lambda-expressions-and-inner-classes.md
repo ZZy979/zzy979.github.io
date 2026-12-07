@@ -2,7 +2,7 @@
 title: 《Java核心技术》笔记 卷I 第6章 接口、Lambda表达式和内部类
 date: 2024-09-19 22:56:02 +0800
 categories: [Java, Core Java]
-tags: [java, interface, sort, lambda expression, method reference, inner class, service loader, proxy]
+tags: [java, interface, sort, lambda expression, method reference, closure, inner class, service loader, proxy]
 ---
 本章将介绍几种常用的高级技术：接口、lambda表达式、内部类和代理。
 
