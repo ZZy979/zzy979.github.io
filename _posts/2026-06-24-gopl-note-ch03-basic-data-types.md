@@ -121,7 +121,7 @@ fmt.Printf("%08b\n", x>>1) // "00010001", the set {0, 4}
 
 左移和无符号数的右移会用零填充空位，而有符号数的右移会用符号位填充空位。因此，在将整数当作位模式处理时，应该使用无符号算术。
 
-虽然Go提供了无符号整数，但即使是对于不可能为负的量（比如数组长度），我们还是倾向于使用有符号的`int`，尽管`uint`似乎是更合理的选择。其实，内置函数`len()`返回有符号的`int`，可以像这样逆序遍历切片：
+虽然Go提供了无符号整数，但即使是对于不可能为负的量（比如数组长度），我们还是倾向于使用有符号的`int`，尽管`uint`似乎是更合理的选择。其实，内置函数`len`返回有符号的`int`，可以像这样逆序遍历切片：
 
 ```go
 medals := []string{"gold", "silver", "bronze"}
@@ -130,7 +130,7 @@ for i := len(medals) - 1; i >= 0; i-- {
 }
 ```
 
-而另一种选择将是灾难性的。如果`len()`返回一个`uint`，则条件`i >= 0`将永远为真。当`i == 0`时，语句`i--`不会导致`i`变成-1，而是`uint`的最大值（例如2<sup>64</sup>-1），然后访问`medals[i]`将导致下标越界(panic)。
+而另一种选择将是灾难性的。如果`len`返回一个`uint`，则条件`i >= 0`将永远为真。当`i == 0`时，语句`i--`不会导致`i`变成-1，而是`uint`的最大值（例如2<sup>64</sup>-1），然后访问`medals[i]`将导致下标越界(panic)。
 
 因此，无符号数往往只在需要位运算或特殊算术运算时才使用，例如实现位集(bitset)、解析二进制文件，或者哈希和加密等。它们通常不用于仅仅表达非负的量。
 
@@ -184,7 +184,7 @@ x := int64(0xdeadbeef)
 fmt.Printf("%d %[1]x %#[1]x %#[1]X\n", x) // "3735928559 deadbeef 0xdeadbeef 0XDEADBEEF"
 ```
 
-注意两个`fmt`技巧的使用。通常，包含多个`%`动词的格式字符串需要相同数量的额外操作数，但`%`后的“副词”(adverb)`[1]`告诉`Printf()`仍然使用第一个操作数。另外，`%o`、`%x`或`%X`的副词`#`告诉`Printf()`分别输出`0`、`0x`或`0X`前缀。
+注意两个`fmt`技巧的使用。通常，包含多个`%`动词的格式字符串需要相同数量的额外操作数，但`%`后的“副词”(adverb)`[1]`告诉`Printf`仍然使用第一个操作数。另外，`%o`、`%x`或`%X`的副词`#`告诉`Printf`分别输出`0`、`0x`或`0X`前缀。
 
 字符字面值用单引号将字符括起来，例如`'a'`。也可以直接或通过数字转义来表示Unicode字符。
 
@@ -224,7 +224,7 @@ const Avogadro = 6.02214129e23
 const Planck = 6.62606957e-34
 ```
 
-浮点值可以用`Printf()`的`%g`动词打印，将选择具有足够精度的最紧凑表示。但对于表格数据，`%e`（科学记数法）或`%f`（固定位数）形式可能更合适。这三个动词都可以控制宽度和精度。
+浮点值可以用`Printf`的`%g`动词打印，将选择具有足够精度的最紧凑表示。但对于表格数据，`%e`（科学记数法）或`%f`（固定位数）形式可能更合适。这三个动词都可以控制宽度和精度。
 
 ```go
 for x := 0; x < 8; x++ {
@@ -246,15 +246,15 @@ x = 7    eˣ = 1096.633
 ```
 
 `math`包中除了大量常用的数学函数外，还提供了创建和检测特殊浮点值的函数：
-* `Inf()`和`IsInf()`：正负无穷大，表示溢出或除以零的结果。
-* `NaN()`和`IsNaN()`： "not a number" ，表示无效的数学运算结果（如`0/0`或`Sqrt(-1)`）。
+* `Inf`和`IsInf`：正负无穷大，表示溢出或除以零的结果。
+* `NaN`和`IsNaN`： "not a number" ，表示无效的数学运算结果（如`0/0`或`Sqrt(-1)`）。
 
 ```go
 var z float64
 fmt.Println(z, -z, 1/z, -1/z, z/z) // "0 -0 +Inf -Inf NaN"
 ```
 
-必须用`math.IsNaN()`来测试一个值是否是NaN，因为任何与NaN的比较都返回`false`（除了`!=`）：
+必须用`math.IsNaN`来测试一个值是否是NaN，因为任何与NaN的比较都返回`false`（除了`!=`）：
 
 ```go
 nan := math.NaN()
@@ -366,7 +366,7 @@ y_2 + \frac{h}{2}
 \end{bmatrix}
 $$
 
-对于二维网格中的每个单元格，`main()`函数计算多边形ABCD的四个顶点在图像画布上的坐标，其中B对应(i, j)，然后打印一条SVG指令`<polygon>`来绘制它（注：这意味着输出的图形不包含任何曲线，而是由直线段构成的）。
+对于二维网格中的每个单元格，`main`函数计算多边形ABCD的四个顶点在图像画布上的坐标，其中B对应(i, j)，然后打印一条SVG指令`<polygon>`来绘制它（注：这意味着输出的图形不包含任何曲线，而是由直线段构成的）。
 
 [练习3.1](https://github.com/ZZy979/gopl.io/blob/main/ch3/exec3-1/main.go) 如果函数`f`返回的`float64`值是无穷大，SVG文件将包含无效的`<polygon>`元素（尽管许多SVG渲染器能够处理这类问题）。修改程序跳过无效的多边形。
 
@@ -383,7 +383,7 @@ w.Header().Set("Content-Type", "image/svg+xml")
 （在Lissajous示例中不需要此步骤，因为服务器会根据响应的前512个字节识别PNG等常见格式，并生成正确的标头。）允许客户端通过HTTP请求参数指定高度、宽度和颜色等。
 
 ## 3.3 复数
-Go提供了两种精度的复数类型：`complex64`和`complex128`，分别对应`float32`和`float64`。内置函数`complex()`用于创建复数，`real()`和`imag()`分别返回复数的实部和虚部：
+Go提供了两种精度的复数类型：`complex64`和`complex128`，分别对应`float32`和`float64`。内置函数`complex`用于创建复数，`real`和`imag`分别返回复数的实部和虚部：
 
 ```go
 var x complex128 = complex(1, 2) // 1+2i
@@ -419,7 +419,7 @@ fmt.Println(cmplx.Sqrt(-1)) // "(0+1i)"
 
 ![曼德勃罗集](/assets/images/gopl-note-ch03-basic-data-types/mandelbrot.png)
 
-[练习3.5](https://github.com/ZZy979/gopl.io/blob/main/ch3/exec3-5/main.go) 实现彩色曼德勃罗集，使用函数`image.NewRGBA()`创建图像，使用类型`color.RGBA`或`color.YCbCr`表示颜色。
+[练习3.5](https://github.com/ZZy979/gopl.io/blob/main/ch3/exec3-5/main.go) 实现彩色曼德勃罗集，使用函数`image.NewRGBA`创建图像，使用类型`color.RGBA`或`color.YCbCr`表示颜色。
 
 练习3.6 超级采样(supersampling)是一种抗锯齿技术，计算每个像素内几个点的颜色值并取平均值。最简单的方法是将每个像素划分为四个“子像素”。实现这种方法。
 
@@ -481,7 +481,7 @@ func itob(i int) bool { return i != 0 }
 ## 3.5 字符串
 字符串是不可变的字节序列。字符串可以包含任意字节数据，但通常包含人类可读的文本。文本字符串通常被解释为UTF-8编码的Unicode码点(rune)序列，稍后会详细探讨。
 
-内置函数`len()`返回字符串中的字节数（不是字符数）。索引操作`s[i]`获取字符串`s`的第`i`个字节，其中0 ≤ `i` < `len(s)`。
+内置函数`len`返回字符串中的字节数（不是字符数）。索引操作`s[i]`获取字符串`s`的第`i`个字节，其中0 ≤ `i` < `len(s)`。
 
 ```go
 s := "hello, world"
@@ -699,7 +699,7 @@ for range s {
 
 或者可以直接调用`utf8.RuneCountInString(s)`（注：该函数的实现方式就是上面的循环）。
 
-前面提到过，在Go中文本字符串采用UTF-8编码只是一个惯例。但为了正确地对字符串使用`range`循环，这就是必需的。如果遍历非UTF-8或者任意二进制数据，当UTF-8解码器（无论是显式调用`DecodeRuneInString()`还是隐式的`range`循环）遇到非法输入字节时，都会生成一个特殊的Unicode**替换字符**(replacement character) `'\uFFFD'`，显示为 "�" 。当程序遇到这个rune值时，通常表明生成字符串数据的某个上游系统没有正确处理文本编码。
+前面提到过，在Go中文本字符串采用UTF-8编码只是一个惯例。但为了正确地对字符串使用`range`循环，这就是必需的。如果遍历非UTF-8或者任意二进制数据，当UTF-8解码器（无论是显式调用`DecodeRuneInString`还是隐式的`range`循环）遇到非法输入字节时，都会生成一个特殊的Unicode**替换字符**(replacement character) `'\uFFFD'`，显示为 "�" 。当程序遇到这个rune值时，通常表明生成字符串数据的某个上游系统没有正确处理文本编码。
 
 UTF-8作为交换格式非常方便，但在程序内部rune序列可能更方便，因为大小统一，可以很容易在数组和切片中索引。
 
@@ -736,12 +736,12 @@ fmt.Println(string(1234567)) // "�"
 
 ### 3.5.4 字符串和byte切片
 标准库中有四个包对于字符串处理尤为重要：`bytes`、`strings`、`strconv`和`unicode`。
-* `strings`包提供了`Contains()`、`Replace()`、`Compare()`、`Trim()`、`Split()`和`Join()`等字符串函数。
+* `strings`包提供了`Contains`、`Replace`、`Compare`、`Trim`、`Split`和`Join`等字符串函数。
 * `bytes`包提供了用于操作`[]byte`的类似函数。由于字符串是不可变的，通过拼接(`+=`)增量构建字符串会导致很多内存分配和拷贝。在这种情况下可以使用`bytes.Buffer`类型。
 * `strconv`包提供了布尔值、整数和浮点数与字符串相互转换的函数，以及用于增删引号的函数。
-* `unicode`包提供了`IsDigit()`、`IsLetter()`、`IsUpper()`和`IsLower()`等字符分类函数，以及`ToUpper()`和`ToLower()`等字符转换函数（`strings`包中的同名函数用于处理字符串）。
+* `unicode`包提供了`IsDigit`、`IsLetter`、`IsUpper`和`IsLower`等字符分类函数，以及`ToUpper`和`ToLower`等字符转换函数（`strings`包中的同名函数用于处理字符串）。
 
-下面的`basename()`函数灵感来自同名的Unix shell工具。在我们的版本中，`basename(s)`删除`s`中由`/`分隔的文件系统路径前缀，以及由`.`分隔的文件类型后缀：
+下面的`basename`函数灵感来自同名的Unix shell工具。在我们的版本中，`basename(s)`删除`s`中由`/`分隔的文件系统路径前缀，以及由`.`分隔的文件类型后缀：
 
 ```go
 fmt.Println(basename("a/b/c.go")) // "c"
@@ -753,7 +753,7 @@ fmt.Println(basename("abc"))      // "abc"
 
 [gopl.io/ch3/basename1](https://github.com/ZZy979/gopl.io/blob/main/ch3/basename1/main.go)
 
-更简单的版本使用了库函数`strings.LastIndex()`：
+更简单的版本使用了库函数`strings.LastIndex`：
 
 [gopl.io/ch3/basename2](https://github.com/ZZy979/gopl.io/blob/main/ch3/basename2/main.go)
 
@@ -763,7 +763,7 @@ fmt.Println(basename("abc"))      // "abc"
 
 [gopl.io/ch3/comma](https://github.com/ZZy979/gopl.io/blob/main/ch3/comma/main.go)
 
-函数`comma()`的参数是一个字符串。如果其长度小于等于3，则不需要逗号。否则，使用除最后三个字符外的子串递归调用自身，并在递归调用的结果后添加逗号和最后三个字符。
+函数`comma`的参数是一个字符串。如果其长度小于等于3，则不需要逗号。否则，使用除最后三个字符外的子串递归调用自身，并在递归调用的结果后添加逗号和最后三个字符。
 
 字符串包含一个`byte`数组，一旦创建就是不可变的。相反，`byte`切片的元素可以自由修改。
 
@@ -777,15 +777,15 @@ s2 := string(b)
 
 从概念上讲，转换`[]byte(s)`会分配一个新的字节数组，包含`s`的字节的副本，并生成一个引用这整个数组的切片，这样即使`b`被修改`s`也不会改变。反向转换`string(b)`也会创建一个副本，以确保`s2`是不可变的。
 
-为了避免转换和不必要的内存分配，`bytes`包直接提供了许多与`strings`包中对应的辅助函数。例如，`strings`包中的几个函数`Contains()`、`Count()`、`Fields()`、`HasPrefix()`、`Index()`和`Join()`，在`bytes`包中有对应的同名函数，唯一的区别是参数和返回类型中的`string`替换为`[]byte`。
+为了避免转换和不必要的内存分配，`bytes`包直接提供了许多与`strings`包中对应的辅助函数。例如，`strings`包中的几个函数`Contains`、`Count`、`Fields`、`HasPrefix`、`Index`和`Join`，在`bytes`包中有对应的同名函数，唯一的区别是参数和返回类型中的`string`替换为`[]byte`。
 
 `bytes`包提供了`Buffer`类型，用于高效操作字节切片。`Buffer`一开始是空的，可以向其写入`string`、`byte`和`[]byte`类型的数据。`bytes.Buffer`变量不需要初始化，因为其零值是可用的。
 
 [gopl.io/ch3/printints](https://github.com/ZZy979/gopl.io/blob/main/ch3/printints/main.go)
 
-写入任意rune的UTF-8编码时，最好使用`WriteRune()`方法，但`WriteByte()`可用于ASCII字符。（注：只有值小于128的rune字面值才能赋给`byte`类型）
+写入任意rune的UTF-8编码时，最好使用`WriteRune`方法，但`WriteByte`可用于ASCII字符。（注：只有值小于128的rune字面值才能赋给`byte`类型）
 
-`bytes.Buffer`类型用途极其广泛。在第7章讨论接口时将会看到，它可以充当I/O函数需要的字节接收器(`io.Writer`)（例如上面的`Fprintf()`）或字节源(`io.Reader`)。
+`bytes.Buffer`类型用途极其广泛。在第7章讨论接口时将会看到，它可以充当I/O函数需要的字节接收器(`io.Writer`)（例如上面的`Fprintf`）或字节源(`io.Reader`)。
 
 [练习3.10](https://github.com/ZZy979/gopl.io/blob/main/ch3/exec3-10/comma.go) 使用`bytes.Buffer`而不是字符串拼接编写非递归版本的`comma`。
 
@@ -796,7 +796,7 @@ s2 := string(b)
 ### 3.5.5 字符串和数字转换
 通常需要在数值和字符串之间进行转换，为此可以使用`strconv`包中的函数。
 
-要将整数转换为字符串，一种方法是使用`fmt.Sprintf()`；另一种方法是使用函数`strconv.Itoa()` ("integer to ASCII")：
+要将整数转换为字符串，一种方法是使用`fmt.Sprintf`；另一种方法是使用函数`strconv.Itoa` ("integer to ASCII")：
 
 ```go
 x := 123
@@ -804,7 +804,7 @@ y := fmt.Sprintf("%d", x)
 fmt.Println(y, strconv.Itoa(x)) // "123 123"
 ```
 
-`FormatInt()`和`FormatUint()`可用于格式化不同基数（进制）的数字：
+`FormatInt`和`FormatUint`可用于格式化不同基数（进制）的数字：
 
 ```go
 fmt.Println(strconv.FormatInt(int64(x), 2)) // "1111011"
@@ -816,16 +816,16 @@ fmt.Println(strconv.FormatInt(int64(x), 2)) // "1111011"
 s := fmt.Sprintf("x=%b", x) // "x=1111011"
 ```
 
-要将字符串解析为整数，使用`strconv.Atoi()`、`ParseInt()`或`ParseUint()`：
+要将字符串解析为整数，使用`strconv.Atoi`、`ParseInt`或`ParseUint`：
 
 ```go
 x, err := strconv.Atoi("123")             // x is an int
 y, err := strconv.ParseInt("123", 10, 64) // base 10, up to 64 bits
 ```
 
-`ParseInt()`的第三个参数用于指定结果的整数类型大小，例如16表示`int16`，特殊值0表示`int`。在任何情况下，结果`y`的类型始终是`int64`，之后可以将其转换为更小的类型。
+`ParseInt`的第三个参数用于指定结果的整数类型大小，例如16表示`int16`，特殊值0表示`int`。在任何情况下，结果`y`的类型始终是`int64`，之后可以将其转换为更小的类型。
 
-`fmt.Scanf()`可用于解析字符串和数字混合在一行的输入，但它不太灵活，特别是在处理不完整或不规则的输入时。
+`fmt.Scanf`可用于解析字符串和数字混合在一行的输入，但它不太灵活，特别是在处理不完整或不规则的输入时。
 
 ## 3.6 常量
 **常量**(constant)是值对于编译器已知的表达式，其求值发生在编译时而不是运行时。常量的底层类型只能是`bool`、`string`或数字。
@@ -847,7 +847,7 @@ const (
 
 许多常量计算可以在编译时完成，这可以减少运行时的工作，也便于其他编译器优化。当操作数是常量时，一些运行时错误可以在编译时被发现，例如整数除以零、字符串索引越界、无效的浮点运算等。
 
-对于常量的所有算术、逻辑和比较运算的结果也是常量，类型转换和某些内置函数（如`len()`、`cap()`、`real()`、`imag()`、`complex()`和`unsafe.Sizeof()`）的调用也是一样。
+对于常量的所有算术、逻辑和比较运算的结果也是常量，类型转换和某些内置函数（如`len`、`cap`、`real`、`imag`、`complex`和`unsafe.Sizeof`）的调用也是一样。
 
 常量表达式可以出现在类型中，例如数组类型的长度：
 

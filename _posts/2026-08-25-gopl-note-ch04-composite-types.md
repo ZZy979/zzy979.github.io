@@ -12,7 +12,7 @@ render_with_liquid: false
 ## 4.1 数组
 **数组**(array)是特定类型的零个或多个元素构成的固定长度序列。由于数组的长度是固定的，因此很少直接使用。切片的用途更广，但为了理解切片必须先理解数组。
 
-类型`[n]T`是长度为`n`的`T`类型数组。可以使用传统的下标语法访问单个数组元素，其中下标从0到n-1。内置函数`len()`返回数组的长度。也可以使用`range`循环遍历数组。
+类型`[n]T`是长度为`n`的`T`类型数组。可以使用传统的下标语法访问单个数组元素，其中下标从0到n-1。内置函数`len`返回数组的长度。也可以使用`range`循环遍历数组。
 
 ```go
 var a [3]int             // array of 3 integers
@@ -89,7 +89,7 @@ fmt.Println(a == d) // compile error: cannot compare [2]int == [3]int
 
 注：只有相同类型（元素类型+长度）的数组才可以比较，包括使用`!=`。
 
-作为一个真实的例子，`crypto/sha256`包中的函数`Sum256()`生成存储在字节切片中的任意消息的SHA256加密哈希，或称为**摘要**(digest)。摘要是256位，因此其类型为`[32]byte`。如果摘要相同，这两条消息极有可能是相同的（哈希碰撞的概率极低）；如果摘要不同，这两条消息必然不同。这个程序打印并比较了 `"hello"` 和 `"Hello"` 的SHA256摘要：
+作为一个真实的例子，`crypto/sha256`包中的函数`Sum256`生成存储在字节切片中的任意消息的SHA256加密哈希，或称为**摘要**(digest)。摘要是256位，因此其类型为`[32]byte`。如果摘要相同，这两条消息极有可能是相同的（哈希碰撞的概率极低）；如果摘要不同，这两条消息必然不同。这个程序打印并比较了 `"hello"` 和 `"Hello"` 的SHA256摘要：
 
 [gopl.io/ch4/sha256](https://github.com/ZZy979/gopl.io/blob/main/ch4/sha256/main.go)
 
@@ -104,7 +104,7 @@ false
 
 这两个输入仅相差一个字符，但摘要完全不同。注意`Printf`动词：`%x`也可用于字节数组或切片，以十六进制打印所有元素，`%t`显示布尔值，`%T`显示值的类型。
 
-在Go中调用函数时，数组参数是**按值传递**的（与Java等语言不同），因此函数接收的是副本而不是原始数组。以这种方式传递大型数组效率会很低，并且函数对数组元素所做的修改不会影响原始数组。例如，下面这个将数组清零的函数`zero()`无法达到预期的效果：
+在Go中调用函数时，数组参数是**按值传递**的（与Java等语言不同），因此函数接收的是副本而不是原始数组。以这种方式传递大型数组效率会很低，并且函数对数组元素所做的修改不会影响原始数组。例如，下面这个将数组清零的函数`zero`无法达到预期的效果：
 
 ```go
 arr := [5]int{1, 2, 3, 4, 5}
@@ -132,7 +132,7 @@ func zero(ptr *[5]int) {
 }
 ```
 
-数组字面值`[5]int{}`会生成5个`int`的数组，每个元素都是0。可以利用这一点简化`zero()`函数：
+数组字面值`[5]int{}`会生成5个`int`的数组，每个元素都是0。可以利用这一点简化`zero`函数：
 
 ```go
 func zero(ptr *[5]int) {
@@ -142,16 +142,16 @@ func zero(ptr *[5]int) {
 
 注：另一种方式是使用切片，见4.2节。
 
-虽然使用指针来传递数组是高效的，而且也允许在函数内部修改数组，但数组由于其固定大小仍然是不灵活的。例如，`zero()`函数不接受指向`[4]int`的指针，也没有任何添加或删除数组元素的方法。由于这些原因，除了像SHA256的固定大小哈希等特殊情况外，数组很少用作函数参数或结果。相反，通常使用切片。
+虽然使用指针来传递数组是高效的，而且也允许在函数内部修改数组，但数组由于其固定大小仍然是不灵活的。例如，`zero`函数不接受指向`[4]int`的指针，也没有任何添加或删除数组元素的方法。由于这些原因，除了像SHA256的固定大小哈希等特殊情况外，数组很少用作函数参数或结果。相反，通常使用切片。
 
-[练习4.1](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-1/diff.go) 编写一个函数，统计两个SHA256哈希中不同的比特位数量。（参考2.6.2节的`PopCount()`）
+[练习4.1](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-1/diff.go) 编写一个函数，统计两个SHA256哈希中不同的比特位数量。（参考2.6.2节的`PopCount`）
 
 [练习4.2](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-2/main.go) 编写一个程序，打印标准输入的SHA256哈希，支持通过命令行参数选择SHA384或SHA512。
 
 ## 4.2 切片
 **切片**(slice)表示所有元素都有相同类型的变长序列。切片类型写为`[]T`，其中`T`是元素类型。
 
-数组和切片有紧密的联系。切片是一种轻量级的数据结构，可以访问一个数组（或其子数组）中的元素，这叫做切片的**底层数组**(underlying array)。切片有三个组成部分：**指针、长度和容量**。指针指向切片可访问的第一个元素（不一定是数组的第一元素）。长度是切片的元素数量，它不能超过容量（容量通常是切片开始到底层数组末尾之间的元素数量）。内置函数`len()`和`cap()`分别返回切片的长度和容量。
+数组和切片有紧密的联系。切片是一种轻量级的数据结构，可以访问一个数组（或其子数组）中的元素，这叫做切片的**底层数组**(underlying array)。切片有三个组成部分：**指针、长度和容量**。指针指向切片可访问的第一个元素（不一定是数组的第一元素）。长度是切片的元素数量，它不能超过容量（容量通常是切片开始到底层数组末尾之间的元素数量）。内置函数`len`和`cap`分别返回切片的长度和容量。
 
 注：Go的切片类似于C++的`std::span`。
 
@@ -185,7 +185,7 @@ fmt.Println(endlessSummer)  // "[June July August September October]"
 
 另外，注意字符串的子串操作（见3.5节）与`[]byte`的切片运算符之间的相似性：二者都写为`x[m:n]`，都返回原始字节的子序列，都共享底层表示，并且都是常数时间复杂度。
 
-由于切片包含指向数组元素的指针，因此将切片传递给函数允许函数修改底层数组元素。换句话说，复制切片会创建底层数组的一个**别名**（见2.3.2节）。函数`reverse()`原地反转`[]int`切片的元素，可用于任意长度的切片。
+由于切片包含指向数组元素的指针，因此将切片传递给函数允许函数修改底层数组元素。换句话说，复制切片会创建底层数组的一个**别名**（见2.3.2节）。函数`reverse`原地反转`[]int`切片的元素，可用于任意长度的切片。
 
 [gopl.io/ch4/rev](https://github.com/ZZy979/gopl.io/blob/main/ch4/rev/main.go)
 
@@ -197,7 +197,7 @@ reverse(a[:])
 fmt.Println(a) // "[5 4 3 2 1 0]"
 ```
 
-将切片向左旋转n个元素的一种方法是调用`reverse()`函数三次：首先反转前n个元素，然后是剩余元素，最后是整个切片。（要向右旋转，先进行第三个调用）
+将切片向左旋转n个元素的一种方法是调用`reverse`函数三次：首先反转前n个元素，然后是剩余元素，最后是整个切片。（要向右旋转，先进行第三个调用）
 
 ```go
 s := []int{0, 1, 2, 3, 4, 5}
@@ -210,7 +210,7 @@ fmt.Println(s) // "[2 3 4 5 0 1]"
 
 注意切片的初始化表达式与数组的区别。**切片字面值**(slice literal)类似于数组字面值，但是未指定大小。这会隐式地创建一个合适大小的数组，并生成一个引用它的切片。与数组字面值一样，切片字面值可以按顺序指定值，或者显式指定索引，或者混合使用这两种风格。
 
-与数组不同，**切片是不可比较的**，因此不能使用`==`来判断两个切片是否包含相同的元素。标准库提供了高度优化的`bytes.Equal()`函数来比较两个`[]byte`。但对于其他类型的切片，必须自己进行比较：
+与数组不同，**切片是不可比较的**，因此不能使用`==`来判断两个切片是否包含相同的元素。标准库提供了高度优化的`bytes.Equal`函数来比较两个`[]byte`。但对于其他类型的切片，必须自己进行比较：
 
 ```go
 func equal(x, y []string) bool {
@@ -226,7 +226,7 @@ func equal(x, y []string) bool {
 }
 ```
 
-注：Go 1.21新增的`slices`包提供了很多有用的泛型切片函数，其中的`Equal()`函数可以比较任意类型的切片，实现方式同上。
+注：Go 1.21新增的`slices`包提供了很多有用的泛型切片函数，其中的`Equal`函数可以比较任意类型的切片，实现方式同上。
 
 既然这种“深”相等性测试很自然，并且耗时并不比字符串和数组的`==`运算符更多，为什么切片不支持比较呢？有两个方面的原因。首先，切片可能包含其自身（例如元素类型为`interface{}`），直接比较会导致无限递归，而没有简单有效的方法处理这种情况。
 
@@ -249,17 +249,17 @@ s = []int{}    // len(s) == 0, s != nil
 
 因此，如果要判断一个切片是否为空，使用`len(s) == 0`，而不是`s == nil`。除了与`nil`比较等于外，nil切片的行为与零长度切片一样，例如`reverse(nil)`是安全的。除非文档明确说明，Go函数应该以相同的方式处理零长度切片和nil切片。
 
-内置函数`make()`创建一个指定元素类型、长度和容量的切片。容量可以省略，此时容量等于长度。
+内置函数`make`创建一个指定元素类型、长度和容量的切片。容量可以省略，此时容量等于长度。
 
 ```go
 make([]T, len)
 make([]T, len, cap) // same as make([]T, cap)[:len]
 ```
 
-在底层，`make()`创建了一个匿名数组，并返回引用它的切片。在第一种形式中，切片是整个数组的视图。在第二种形式中，切片是数组的前`len`个元素的视图，额外的元素留给未来增长使用。
+在底层，`make`创建了一个匿名数组，并返回引用它的切片。在第一种形式中，切片是整个数组的视图。在第二种形式中，切片是数组的前`len`个元素的视图，额外的元素留给未来增长使用。
 
 ### 4.2.1 append函数
-内置函数`append()`用于向切片追加一个或多个元素，返回新的切片（注：不是原地修改，因此必须将返回值赋给原切片变量）。例如：
+内置函数`append`用于向切片追加一个或多个元素，返回新的切片（注：不是原地修改，因此必须将返回值赋给原切片变量）。例如：
 
 ```go
 var runes []rune
@@ -271,17 +271,17 @@ fmt.Printf("%q\n", runes) // "['H' 'e' 'l' 'l' 'o' ',' ' ' '世' '界']"
 
 这个循环将字符串转换为rune切片，等价于类型转换`[]rune("Hello, 世界")`。
 
-`append()`函数对于理解切片如何工作至关重要，因此看一下它是如何实现的。下面的`appendInt()`函数专门用于`[]int`切片：
+`append`函数对于理解切片如何工作至关重要，因此看一下它是如何实现的。下面的`appendInt`函数专门用于`[]int`切片：
 
 [gopl.io/ch4/append](https://github.com/ZZy979/gopl.io/blob/main/ch4/append/main.go)
 
-注：Go的`append()`函数类似于C++的`std::vector::push_back()`和Java的`ArrayList.add()`。
+注：Go的`append`函数类似于C++的`std::vector::push_back()`和Java的`ArrayList.add()`。
 
-每次调用`appendInt()`必须检查切片的底层数组是否有足够的容量来容纳新元素。如果有，则直接扩展切片`z = x[:zlen]`（仍在原始数组中），将元素`y`复制到新空间，并返回切片`z`。输入`x`和结果`z`共享相同的底层数组。
+每次调用`appendInt`必须检查切片的底层数组是否有足够的容量来容纳新元素。如果有，则直接扩展切片`z = x[:zlen]`（仍在原始数组中），将元素`y`复制到新空间，并返回切片`z`。输入`x`和结果`z`共享相同的底层数组。
 
-如果没有足够的增长空间，`appendInt()`必须分配一个足够大的新数组（大小为原来的2倍），将`x`的值复制到新数组，然后添加新元素`y`。结果`z`引用的底层数组与`x`不同。
+如果没有足够的增长空间，`appendInt`必须分配一个足够大的新数组（大小为原来的2倍），将`x`的值复制到新数组，然后添加新元素`y`。结果`z`引用的底层数组与`x`不同。
 
-内置函数`copy(dst, src)`将元素从切片`src`复制到另一个相同类型的切片`dst`。源和目的切片可以引用相同的底层数组，甚至可以重叠。`copy()`返回实际复制的元素数量，等于两个切片长度中较小者，因此没有越界的风险。
+内置函数`copy(dst, src)`将元素从切片`src`复制到另一个相同类型的切片`dst`。源和目的切片可以引用相同的底层数组，甚至可以重叠。`copy`返回实际复制的元素数量，等于两个切片长度中较小者，因此没有越界的风险。
 
 为了提高效率，新数组通常略大于保存`x`和`y`所需的空间。每次扩容时将数组大小翻倍可以避免分配次数过多，并确保添加单个元素的均摊时间复杂度仍是常数。
 
@@ -317,21 +317,21 @@ func main() {
 9  cap=16	[0 1 2 3 4 5 6 7 8 9]
 ```
 
-在i=3迭代中，切片`x`包含三个元素`[0 1 2]`，但容量为4，末尾有一个空闲位置。因此`appendInt()`可以直接添加元素3，无需重新分配。得到的切片`y`的长度和容量都为4，与`x`具有相同的底层数组，如下图所示。
+在i=3迭代中，切片`x`包含三个元素`[0 1 2]`，但容量为4，末尾有一个空闲位置。因此`appendInt`可以直接添加元素3，无需重新分配。得到的切片`y`的长度和容量都为4，与`x`具有相同的底层数组，如下图所示。
 
 ![切片添加元素-有增长空间](/assets/images/gopl-note-ch04-composite-types/切片添加元素-有增长空间.png)
 
-在下一次迭代中，i=4，没有空闲位置。因此`appendInt()`分配了一个大小为8的新数组，复制`x`的四个元素`[0 1 2 3]`，并添加新元素4。得到的切片`y`的长度为5、容量为8，与`x`具有不同的底层数组，如下图所示。
+在下一次迭代中，i=4，没有空闲位置。因此`appendInt`分配了一个大小为8的新数组，复制`x`的四个元素`[0 1 2 3]`，并添加新元素4。得到的切片`y`的长度为5、容量为8，与`x`具有不同的底层数组，如下图所示。
 
 ![切片添加元素-无增长空间](/assets/images/gopl-note-ch04-composite-types/切片添加元素-无增长空间.png)
 
-内置的`append()`函数可能会使用比`appendInt()`更复杂的扩容策略。通常我们不知道一次`append()`调用是否会导致重新分配，因此不能假定原切片和结果切片是否引用相同的数组。因此，通常**将`append()`返回的结果赋值给同一个切片变量**：
+内置的`append`函数可能会使用比`appendInt`更复杂的扩容策略。通常我们不知道一次`append`调用是否会导致重新分配，因此不能假定原切片和结果切片是否引用相同的数组。因此，通常**将`append`返回的结果赋值给同一个切片变量**：
 
 ```go
 runes = append(runes, r)
 ```
 
-不仅对调用`append()`，对于任何可能改变切片长度、容量或底层数组的函数都需要更新切片变量。为了正确使用切片，重要的是要记住：尽管底层数组的元素是间接访问的，但切片的指针、长度和容量不是。从这个角度，切片不是“纯”引用类型，而是类似于这个结构体的聚合类型：
+不仅对调用`append`，对于任何可能改变切片长度、容量或底层数组的函数都需要更新切片变量。为了正确使用切片，重要的是要记住：尽管底层数组的元素是间接访问的，但切片的指针、长度和容量不是。从这个角度，切片不是“纯”引用类型，而是类似于这个结构体的聚合类型：
 
 ```go
 type IntSlice struct {
@@ -340,7 +340,7 @@ type IntSlice struct {
 }
 ```
 
-`appendInt()`函数只添加一个元素，而内置的`append()`允许添加任意多个元素。
+`appendInt`函数只添加一个元素，而内置的`append`允许添加任意多个元素。
 
 ```go
 var x []int
@@ -351,7 +351,7 @@ x = append(x, x...) // append the slice x
 fmt.Println(x)      // "[1 2 3 4 5 6 1 2 3 4 5 6]"
 ```
 
-通过如下修改，可以实现内置`append()`的行为。声明中的省略号`...`表示函数是**变长参数**(variadic)的：接受任意数量的参数。上面调用中的省略号展示了如何将切片传递给变长参数。5.7节将详细解释这一机制。
+通过如下修改，可以实现内置`append`的行为。声明中的省略号`...`表示函数是**变长参数**(variadic)的：接受任意数量的参数。上面调用中的省略号展示了如何将切片传递给变长参数。5.7节将详细解释这一机制。
 
 ```go
 func appendInt(x []int, y ...int) []int {
@@ -364,7 +364,7 @@ func appendInt(x []int, y ...int) []int {
 ```
 
 ### 4.2.2 原地切片操作
-下面看看更多原地修改切片元素的函数示例（像`reverse()`一样）。给定一个字符串切片，`nonempty()`函数删除所有空串并返回新的切片：
+下面看看更多原地修改切片元素的函数示例（像`reverse`一样）。给定一个字符串切片，`nonempty`函数删除所有空串并返回新的切片：
 
 [gopl.io/ch4/nonempty](https://github.com/ZZy979/gopl.io/blob/main/ch4/nonempty/main.go)
 
@@ -378,7 +378,7 @@ fmt.Printf("%q\n", data)           // `["one" "three" "three"]`
 
 因此需要这样调用该函数：`data = nonempty(data)`。
 
-注：`nonempty()`函数所谓的“删除”操作是通过将非空字符串移到前面实现的，未被覆盖的元素仍在原数组中（例如上面的第二个`"three"`）。这类似于C++标准库算法`std::remove()`。
+注：`nonempty`函数所谓的“删除”操作是通过将非空字符串移到前面实现的，未被覆盖的元素仍在原数组中（例如上面的第二个`"three"`）。这类似于C++标准库算法`std::remove()`。
 
 以这种方式重用数组要求每个输入值至多产生一个输出值（即元素数量不能变多），许多过滤元素或组合相邻元素的算法都是如此。这种复杂的切片使用技巧是例外而不是规则，但有时会很清晰、高效。
 
@@ -387,7 +387,7 @@ fmt.Printf("%q\n", data)           // `["one" "three" "three"]`
 * 栈顶：`top := stack[len(stack)-1] // top of stack`
 * 弹出：`stack = stack[:len(stack)-1] // pop`
 
-要从切片中间删除一个元素，并保持其余元素的顺序，可以使用`copy()`将后面的元素依次向前移动一位：
+要从切片中间删除一个元素，并保持其余元素的顺序，可以使用`copy`将后面的元素依次向前移动一位：
 
 ```go
 func remove(slice []int, i int) []int {
@@ -415,15 +415,15 @@ func main() {
 }
 ```
 
-[练习4.3](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-3/reverse.go) 重写`reverse()`函数，使用数组指针而不是切片。
+[练习4.3](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-3/reverse.go) 重写`reverse`函数，使用数组指针而不是切片。
 
-[练习4.4](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-4/rotate.go) 重写`rotate()`函数，只用一次遍历完成旋转。
+[练习4.4](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-4/rotate.go) 重写`rotate`函数，只用一次遍历完成旋转。
 
 [练习4.5](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-5/unique.go) 编写一个原地操作函数，删除`[]string`中的相邻重复元素。
 
-[练习4.6](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-6/squash.go) 编写一个原地操作函数，将一个UTF-8编码的`[]byte`中的连续空白符（见`unicode.IsSpace()`）压缩成单个空格。
+[练习4.6](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-6/squash.go) 编写一个原地操作函数，将一个UTF-8编码的`[]byte`中的连续空白符（见`unicode.IsSpace`）压缩成单个空格。
 
-[练习4.7](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-7/reverse.go) 修改`reverse()`函数，原地反转一个表示UTF-8编码字符串的`[]byte`中的字符。是否可以不用分配额外内存？
+[练习4.7](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-7/reverse.go) 修改`reverse`函数，原地反转一个表示UTF-8编码字符串的`[]byte`中的字符。是否可以不用分配额外内存？
 
 ## 4.3 映射
 散列表(hash table)是无序的键/值对集合，其中所有键都是不同的。无论散列表有多大，与给定键关联的值可以通过平均常数次键比较来检索、更新或删除。
@@ -432,7 +432,7 @@ func main() {
 
 注：Go的`map`相当于C++的`std::unordered_map`和Java的`java.util.HashMap`。
 
-可以使用内置函数`make()`创建一个映射：
+可以使用内置函数`make`创建一个映射：
 
 ```go
 ages := make(map[string]int) // mapping from strings to ints
@@ -464,7 +464,7 @@ ages["alice"] = 32
 fmt.Println(ages["alice"]) // "32"
 ```
 
-使用内置函数`delete()`删除元素：
+使用内置函数`delete`删除元素：
 
 ```go
 delete(ages, "alice") // remove element ages["alice"]
@@ -494,7 +494,7 @@ for name, age := range ages {
 }
 ```
 
-Go语言规范未指定映射的迭代顺序，不同的实现可能会使用不同的散列函数，从而导致不同的顺序。在实际中，**迭代顺序是随机的**，每次执行都不同。这是故意的，可以强制要求程序不依赖于具体实现。如果需要按顺序遍历键/值对，必须显式地对键进行排序。例如，如果键是字符串，可使用`sort.Strings()`函数：
+Go语言规范未指定映射的迭代顺序，不同的实现可能会使用不同的散列函数，从而导致不同的顺序。在实际中，**迭代顺序是随机的**，每次执行都不同。这是故意的，可以强制要求程序不依赖于具体实现。如果需要按顺序遍历键/值对，必须显式地对键进行排序。例如，如果键是字符串，可使用`sort.Strings`函数：
 
 ```go
 import "sort"
@@ -519,7 +519,7 @@ fmt.Println(ages == nil)    // "true"
 fmt.Println(len(ages) == 0) // "true"
 ```
 
-对映射的大部分操作（包括查找、删除、`len()`和遍历）都可以安全地在nil引用上执行，其行为类似于空映射。但是向nil映射存入元素会导致panic：
+对映射的大部分操作（包括查找、删除、`len`和遍历）都可以安全地在nil引用上执行，其行为类似于空映射。但是向nil映射存入元素会导致panic：
 
 ```go
 ages["carol"] = 21 // panic: assignment to entry in nil map
@@ -558,7 +558,7 @@ func equal(x, y map[string]int) bool {
 }
 ```
 
-注：从Go 1.21起可以使用泛型函数`maps.Equal()`比较两个映射是否相等。实现代码与上面相同，但可用于任何类型的映射。
+注：从Go 1.21起可以使用泛型函数`maps.Equal`比较两个映射是否相等。实现代码与上面相同，但可用于任何类型的映射。
 
 注意这里使用了`!ok`来区分“不存在”和“存在但为零”的情况。如果直接写`y[k] != xv`，下面的调用会错误地返回`true`：
 
@@ -575,7 +575,7 @@ Go不提供`set`类型。但由于映射的键是无重复的，可以用映射�
 
 有时需要键是切片的映射或集合，但由于映射的键必须是可比较的，无法直接表达这种类型（见4.2节的说明）。不过，可以分两步完成。首先，定义一个辅助函数`k`，将键转换为字符串，`k(x) == k(y)`当且仅当`x`和`y`等价（例如切片“相等”）。然后创建一个键为字符串的映射，在访问映射前对每个键调用辅助函数。
 
-下面的示例使用一个映射记录字符串切片的出现次数。辅助函数`k`使用`fmt.Sprintf()`将字符串切片转换为适合作为映射键的单个字符串：
+下面的示例使用一个映射记录字符串切片的出现次数。辅助函数`k`使用`fmt.Sprintf`将字符串切片转换为适合作为映射键的单个字符串：
 
 ```go
 var m = make(map[string]int)
@@ -594,7 +594,7 @@ func Count(list []string) int { return m[k(list)] }
 
 [gopl.io/ch4/charcount](https://github.com/ZZy979/gopl.io/blob/main/ch4/charcount/main.go)
 
-`bufio.Reader`类型的`ReadRune()`方法读取一个或多个字节并执行UTF-8解码，返回三个值：rune、字节数和错误值。唯一预期的错误是文件结尾(`io.EOF`)。如果输入不是合法的UTF-8编码，则返回`unicode.ReplacementChar` (U+FFFD)、长度为1。
+`bufio.Reader`类型的`ReadRune`方法读取一个或多个字节并执行UTF-8解码，返回三个值：rune、字节数和错误值。唯一预期的错误是文件结尾(`io.EOF`)。如果输入不是合法的UTF-8编码，则返回`unicode.ReplacementChar` (U+FFFD)、长度为1。
 
 `charcount`程序还会打印不同UTF-8编码长度的字符数。对此映射并不是最好的数据结构，因为编码长度的范围仅为1~4 (`utf8.UTFMax`)，数组更加紧凑。
 
@@ -602,11 +602,11 @@ func Count(list []string) int { return m[k(list)] }
 
 [gopl.io/ch4/graph](https://github.com/ZZy979/gopl.io/blob/main/ch4/graph/main.go)
 
-`addEdge()`函数展示了惰性填充映射的惯用方式：在每个键首次出现时初始化对应的值。`hasEdge()`函数展示了如何利用不存在的映射元素的零值：即使`from`和`to`都不存在，`graph[from][to]`也会返回有意义的结果。
+`addEdge`函数展示了惰性填充映射的惯用方式：在每个键首次出现时初始化对应的值。`hasEdge`函数展示了如何利用不存在的映射元素的零值：即使`from`和`to`都不存在，`graph[from][to]`也会返回有意义的结果。
 
-[练习4.8](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-8/main.go) 修改`charcount`程序，使用`unicode.IsLetter()`等函数统计字母、数字等Unicode字符类别。
+[练习4.8](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-8/main.go) 修改`charcount`程序，使用`unicode.IsLetter`等函数统计字母、数字等Unicode字符类别。
 
-[练习4.9](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-9/wordfreq.go) 编写一个程序`wordfreq`，统计输入文本文件中每个单词的出现频率。在第一次调用`Scan()`之前先调用`input.Split(bufio.ScanWords)`，从而将输入拆分为单词而不是行。
+[练习4.9](https://github.com/ZZy979/gopl.io/blob/main/ch4/exec4-9/wordfreq.go) 编写一个程序`wordfreq`，统计输入文本文件中每个单词的出现频率。在第一次调用`Scan`之前先调用`input.Split(bufio.ScanWords)`，从而将输入拆分为单词而不是行。
 
 ## 4.4 结构体
 **结构体**(struct)是一种聚合数据类型，将零个或多个任意类型的值组合成单个实体。每个值被称为**字段**(field)。一个经典的结构体的例子是员工记录，其字段包括员工的ID、姓名、地址、出生日期、职位、薪资、上级主管等。这些字段可以作为一个整体进行复制、传递给函数、从函数返回、存储在数组中等等。
@@ -649,7 +649,7 @@ employeeOfTheMonth.Position += " (proactive team player)"
 
 其中`employeeOfTheMonth.Position`等价于`(*employeeOfTheMonth).Position`。
 
-函数`EmployeeByID()`返回指向具有给定ID的`Employee`的指针。可以使用`.`访问返回值的字段：
+函数`EmployeeByID`返回指向具有给定ID的`Employee`的指针。可以使用`.`访问返回值的字段：
 
 ```go
 func EmployeeByID(id int) *Employee { /* ... */ }
@@ -660,7 +660,7 @@ id := dilbert.ID
 EmployeeByID(id).Salary = 0 // fired for... no real reason
 ```
 
-最后一条语句更新了`EmployeeByID()`的调用结果所指向的`Employee`结构体。如果`EmployeeByID()`的返回类型从`*Employee`改为`Employee`，那么这条赋值语句将编译失败，因为赋值号左侧并不标识(identify)一个变量（即不可赋值）。
+最后一条语句更新了`EmployeeByID`的调用结果所指向的`Employee`结构体。如果`EmployeeByID`的返回类型从`*Employee`改为`Employee`，那么这条赋值语句将编译失败，因为赋值号左侧并不标识(identify)一个变量（即不可赋值）。
 
 声明结构体时，通常每个字段占一行，字段名在前，类型在后。但类型相同的连续字段可以合并声明，例如下面的`Name`和`Address`：
 
@@ -906,7 +906,7 @@ w = Wheel{
 
 [gopl.io/ch4/embed](https://github.com/ZZy979/gopl.io/blob/main/ch4/embed/main.go)
 
-注意，副词`#`会使`Printf()`的动词`%v`以类似Go语法的形式打印值。对于结构体值，这种形式会包含字段名，例如`Wheel{Circle:Circle{Point:Point{X:8, Y:8}, Radius:5}, Spokes:20}`。如果不加`#`，则打印结果为`{{{8 8} 5} 20}`。
+注意，副词`#`会使`Printf`的动词`%v`以类似Go语法的形式打印值。对于结构体值，这种形式会包含字段名，例如`Wheel{Circle:Circle{Point:Point{X:8, Y:8}, Radius:5}, Spokes:20}`。如果不加`#`，则打印结果为`{{{8 8} 5} 20}`。
 
 由于匿名字段实际上有隐式名字，因此不能有两个相同类型的匿名字段，否则它们的名字会冲突。另外，匿名字段的名字是由其类型隐式决定的，字段的可见性也是。在上述示例中，匿名字段`Point`和`Circle`都是导出的。假设它们不是导出的（`point`和`circle`），仍然可以使用简写形式
 
@@ -981,7 +981,7 @@ var movies = []Movie{
 }
 ```
 
-这样的数据结构非常适合使用JSON表示，并且相互转换也很容易。将Go数据结构转换为JSON的过程称为**编码**(marshaling)。编码操作由`json.Marshal()`函数完成：
+这样的数据结构非常适合使用JSON表示，并且相互转换也很容易。将Go数据结构转换为JSON的过程称为**编码**(marshaling)。编码操作由`json.Marshal`函数完成：
 
 ```go
 data, err := json.Marshal(movies)
@@ -991,13 +991,13 @@ if err != nil {
 fmt.Printf("%s\n", data)
 ```
 
-`Marshal()`会生成一个字节切片，包含很长的字符串，且不含多余的空白字符：
+`Marshal`会生成一个字节切片，包含很长的字符串，且不含多余的空白字符：
 
 ```json
 [{"Title":"Casablanca","released":1942,"Actors":["Humphrey Bogart","Ingrid Bergman"]},{"Title":"Cool Hand Luke","released":1967,"color":true,"Actors":["Paul Newman"]},{"Title":"Bullitt","released":1968,"color":true,"Actors":["Steve McQueen","Jacqueline Bisset"]}]
 ```
 
-这种紧凑的格式虽然包含了所有信息，但很难阅读。为了便于人类阅读，可以使用`json.MarshalIndent()`，它能产生整齐缩进的输出。该函数接受两个额外参数，分别指定每行输出的前缀以及每一级缩进所使用的字符串：
+这种紧凑的格式虽然包含了所有信息，但很难阅读。为了便于人类阅读，可以使用`json.MarshalIndent`，它能产生整齐缩进的输出。该函数接受两个额外参数，分别指定每行输出的前缀以及每一级缩进所使用的字符串：
 
 ```go
 data, err := json.MarshalIndent(movies, "", "    ")
@@ -1052,7 +1052,7 @@ Color  bool `json:"color,omitempty"`
 
 `json`字段标签的第一部分指定了Go字段对应的JSON名字，常用于指定符合JSON命名习惯的名字（例如Go字段`TotalCount`对应到JSON名字`total_count`）。`Color`字段的标签包含一个额外的选项`omitempty`，表示如果该字段的值为其类型的零值或为空，则不在JSON输出中包含该字段。因此黑白电影 "Casablanca" 的JSON输出中不包含`color`字段。
 
-编码的逆操作称为**解码**(unmarshaling)，将JSON解析为Go数据结构。该操作由`json.Unmarshal()`函数完成。下面的代码将JSON格式的电影数据解码为一个结构体切片，该结构体仅包含`Title`字段。通过定义合适的Go数据结构，我们可以选择性地解码JSON输入中的部分内容，其他JSON字段将被忽略。
+编码的逆操作称为**解码**(unmarshaling)，将JSON解析为Go数据结构。该操作由`json.Unmarshal`函数完成。下面的代码将JSON格式的电影数据解码为一个结构体切片，该结构体仅包含`Title`字段。通过定义合适的Go数据结构，我们可以选择性地解码JSON输入中的部分内容，其他JSON字段将被忽略。
 
 ```go
 var titles []struct{ Title string }
@@ -1070,13 +1070,13 @@ fmt.Println(titles) // "[{Casablanca} {Cool Hand Luke} {Bullitt}]"
 
 与之前一样，所有结构体字段名也必须首字母大写，即使对应的JSON名字未大写。不过，在解码过程中将JSON名字与Go结构体字段名匹配时是**不区分大小写**的。因此只有当JSON名字包含下划线时才需要使用字段标签。另外，这里也是只选择了部分字段进行解码，GitHub响应包含的信息比这里展示的要多得多。
 
-`SearchIssues()`函数发起HTTP请求并将结果解码为JSON。由于用户提供的查询词可能包含`?`和`&`等特殊字符，因此使用`url.QueryEscape()`进行处理。
+`SearchIssues`函数发起HTTP请求并将结果解码为JSON。由于用户提供的查询词可能包含`?`和`&`等特殊字符，因此使用`url.QueryEscape`进行处理。
 
 [gopl.io/ch4/github/search.go](https://github.com/ZZy979/gopl.io/blob/main/ch4/github/search.go)
 
-上一个示例使用`json.Unmarshal()`将字节切片的全部内容解码为单个JSON实体。这个例子使用了**流式**解码器`json.Decoder`，它允许从同一个流中依次解码多个JSON实体（例如[JSON Lines](https://jsonlines.org/)格式），尽管在这里并不需要这一特性。对应的流式编码器叫做`json.Encoder`。
+上一个示例使用`json.Unmarshal`将字节切片的全部内容解码为单个JSON实体。这个例子使用了**流式**解码器`json.Decoder`，它允许从同一个流中依次解码多个JSON实体（例如[JSON Lines](https://jsonlines.org/)格式），尽管在这里并不需要这一特性。对应的流式编码器叫做`json.Encoder`。
 
-调用`Decode()`会填充变量`result`。我们可以通过多种方式美观地格式化其值。最简单的方式是固定列宽的文本表格（如下面的`issues`程序所示）。在下一节中，将看到一种更复杂的基于模板的方式。
+调用`Decode`会填充变量`result`。我们可以通过多种方式美观地格式化其值。最简单的方式是固定列宽的文本表格（如下面的`issues`程序所示）。在下一节中，将看到一种更复杂的基于模板的方式。
 
 [gopl.io/ch4/issues](https://github.com/ZZy979/gopl.io/blob/main/ch4/issues/main.go)
 
@@ -1108,7 +1108,7 @@ GitHub Web服务接口的功能远比这里介绍的多，详见[GitHub REST API
 练习4.13 Open Movie Database (<https://omdbapi.com/>)提供的基于JSON的Web服务允许用户通过名字搜索电影并下载海报图像。编写一个工具`poster`，下载命令行指定名字的电影的海报图像。
 
 ## 4.6 文本和HTML模板
-前面的例子仅做了最简单的格式化，`Printf()`完全足够了。但有时需要更复杂的格式化，此时最好将格式与代码完全分离。这可以通过`text/template`和`html/template`包来实现，它们提供了一种将变量值替换到文本或HTML模板中的机制。
+前面的例子仅做了最简单的格式化，`Printf`完全足够了。但有时需要更复杂的格式化，此时最好将格式与代码完全分离。这可以通过`text/template`和`html/template`包来实现，它们提供了一种将变量值替换到文本或HTML模板中的机制。
 
 ### 4.6.1 文本模板
 **模板**(template)是一个字符串或文件，其中包含一个或多个由双大括号括起来的占位符`{{...}}`，称为**动作**(action)。大部分字符串会原样输出，而动作会触发其他行为。每个动作都包含一个模板语言的表达式，用于打印值、访问结构体字段、调用函数和方法、表达控制流（如`if-else`语句和`range`循环）以及实例化其他模板。一个简单的模板字符串如下所示：
@@ -1127,7 +1127,7 @@ Age:    {{.CreatedAt | daysAgo}} days
 
 这个模板首先打印匹配的issue数量，然后依次打印每个issue的编号、用户、标题和创建至今的天数。在动作内部有一个“当前值”的概念，称为“点”(dot)，写作`.`。一开始，当前值是模板的参数，在这个例中是`IssuesSearchResult`类型。动作`{{.TotalCount}}`会展开为其`TotalCount`字段的值。动作`{{range .Items}}`和`{{end}}`创建了一个循环，因此它们之间的文本会被多次展开，当前值依次引用`Items`的各个元素。
 
-在动作内部，`|`符号将一个操作的结果作为另一个操作的参数（类似于Unix shell管道）。对于`Title`字段，第二个操作是`printf`函数，这是`fmt.Sprintf()`的内置别名。对于`Age`，第二个操作是下面的`daysAgo()`函数，使用`time.Since()`将`CreatedAt`字段转换为已过去的时间：
+在动作内部，`|`符号将一个操作的结果作为另一个操作的参数（类似于Unix shell管道）。对于`Title`字段，第二个操作是`printf`函数，这是`fmt.Sprintf`的内置别名。对于`Age`，第二个操作是下面的`daysAgo`函数，使用`time.Since`将`CreatedAt`字段转换为已过去的时间：
 
 ```go
 func daysAgo(t time.Time) int {
@@ -1135,12 +1135,12 @@ func daysAgo(t time.Time) int {
 }
 ```
 
-注意，`CreatedAt`的类型是`time.Time`，而不是`string`。如2.5节所述，类型可以通过定义`String()`方法来控制其字符串格式化。同样地，类型也可以定义方法来控制其JSON编码和解码行为（注：需要分别实现`json.Marshaler`和`json.Unmarshaler`接口）。`time.Time`类型的JSON编码值是一个标准格式的字符串。
+注意，`CreatedAt`的类型是`time.Time`，而不是`string`。如2.5节所述，类型可以通过定义`String`方法来控制其字符串格式化。同样地，类型也可以定义方法来控制其JSON编码和解码行为（注：需要分别实现`json.Marshaler`和`json.Unmarshaler`接口）。`time.Time`类型的JSON编码值是一个标准格式的字符串。
 
 使用模板生成输出包括两个步骤。首先要将模板解析为合适的内部表示，然后针对特定的输入执行该模板。解析只需做一次。下面的代码创建并解析了前面定义的模板`templ`。注意方法调用链：
-* `template.New()`创建并返回一个模板；
-* `Funcs()`注册自定义函数`daysAgo`；
-* 最后对结果调用`Parse()`。
+* `template.New`创建并返回一个模板；
+* `Funcs`注册自定义函数`daysAgo`；
+* 最后对结果调用`Parse`。
 
 ```go
 report, err := template.New("report").
@@ -1151,7 +1151,7 @@ if err != nil {
 }
 ```
 
-由于模板通常在编译时已确定，模板解析失败通常意味着程序存在致命错误。辅助函数`template.Must()`简化了错误处理：接收一个模板和错误值，检查错误是否为`nil`（如果不是则panic），然后返回该模板。我们将在5.9节再次讨论这一思想。
+由于模板通常在编译时已确定，模板解析失败通常意味着程序存在致命错误。辅助函数`template.Must`简化了错误处理：接收一个模板和错误值，检查错误是否为`nil`（如果不是则panic），然后返回该模板。我们将在5.9节再次讨论这一思想。
 
 一旦模板创建完成，就可以执行它了，使用`IssuesSearchResult`作为数据源、`os.Stdout`作为输出目标：
 
