@@ -2,7 +2,7 @@
 title: 《Java核心技术》笔记 卷I 第9章 集合
 date: 2024-11-18 22:08:07 +0800
 categories: [Java, Core Java]
-tags: [java, collection, iterator, linked list, array list, hash table, set, hash set, tree set, queue, priority queue, map, hash map, tree map, algorithm, sort, binary search, configuration]
+tags: [java, collection, iterator, linked list, array list, hash table, set, hash set, tree set, queue, priority queue, map, hash map, tree map, algorithm, sort, binary search, configuration, bitset]
 math: true
 ---
 本章将介绍如何利用Java标准库帮助我们实现程序设计所需的传统**数据结构**(data structure)。
