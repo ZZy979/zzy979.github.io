@@ -262,7 +262,7 @@ cmake --build <dir> [<options>]
 * `--build <dir>`：指定项目构建目录。
 * `-j <jobs>`, `--parallel <jobs>`：指定构建使用的最大并发进程数。
 * `-t <name>`, `--target <name>`：仅构建指定的目标及其上游依赖。可以指定多个目标，用空格分隔。如果未指定则构建所有目标。目标`clean`用于清除构建输出。
-* `--config <cfg>`：对于多配置的构建工具指定使用的配置，例如Debug或Release。
+* `--config <cfg>`：对于多配置的构建工具指定构建类型，例如Debug或Release。
 * `--clean-first`：首先清理构建输出（即构建目标`clean`）。如果要只清理构建输出，使用`--target clean`。
 
 ### 4.3 安装
@@ -277,6 +277,7 @@ cmake --install <dir> [<options>]
 常用选项：
 * `--install <dir>`：指定项目构建目录。
 * `--prefix <dir>`：覆盖默认的安装目录前缀`CMAKE_INSTALL_PREFIX`
+* `--config <cfg>`：对于多配置的构建工具指定构建类型，例如Debug或Release。
 
 ### 4.4 运行脚本
 CMake脚本文件由CMake命令组成，后缀通常为.cmake（本质上和CMakeLists.txt没有区别）。用法：
@@ -883,6 +884,17 @@ install(FILES bar.h DESTINATION include)
 ```
 
 在执行安装命令`cmake --install`时分别将可执行文件foo、库文件libbar.a和头文件bar.h安装到`CMAKE_INSTALL_PREFIX`下的bin、lib和include目录。
+
+#### find_package
+查找外部依赖包。
+
+```cmake
+find_package(<PackageName> [<version>] [REQUIRED] [COMPONENTS <components>...])
+```
+
+参见[《【C++】Boost库安装与使用》]({% post_url 2026-12-15-cpp-install-and-use-boost %}) 3.1节如何使用`find_package(Boost)`查找Boost库。
+
+另见[Using Dependencies Guide](https://cmake.org/cmake/help/latest/guide/using-dependencies/index.html)和8.1节`FetchContent`模块。
 
 ### 5.3 生成器表达式
 [cmake-generator-expressions(7)](https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html)
